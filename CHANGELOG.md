@@ -1,6 +1,6 @@
 # Change Log
 
-## 2.7.0
+## 2.7.1
 
 - Added new file templates for game world behavior, game app behavior and state machines
 

@@ -131,7 +131,7 @@ or join the [Discord channel](https://discord.gg/Jeg62ns) to ask for help.
 
 ## Release Notes
 
-## 2.7.0
+## 2.7.1
 
 - Added new file templates for game world behavior, game app behavior and state machines.
 
