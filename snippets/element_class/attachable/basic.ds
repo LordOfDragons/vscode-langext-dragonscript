@@ -1,4 +1,4 @@
-namespace MyGame
+namespace ${3:MyGame}
 
 pin Dragengine.Gui
 pin Dragengine.Preloading

@@ -1,4 +1,4 @@
-namespace MyGame
+namespace ${3:MyGame}
 
 pin Dragengine.Gui
 pin Dragengine.Preloading
@@ -8,7 +8,7 @@ pin Dragengine.Scenery
 
 
 /**
- * MyGame element class behavior.
+ * ${1:ECBMyGameBehavior} element class behavior.
  * 
  * Element class properties have the prefix "${2:myGameBehavior}.".
  */
@@ -43,6 +43,9 @@ class ${1:ECBMyGameBehavior} extends DefaultECBehavior
 		end
 		
 		func ECBehavior addBehavior(BehaviorElementClass eclass, String id, Dictionary parameters)
+			// If the behavior can only be added once per element class, ensure the ID is empty
+			//assertIdEmpty(id)
+			
 			var ${1:ECBMyGameBehavior} behavior = ${1:ECBMyGameBehavior}.new(eclass, id)
 			
 			// Process here parameters not using the "." prefix
@@ -52,30 +55,121 @@ class ${1:ECBMyGameBehavior} extends DefaultECBehavior
 		end
 	end
 	
+	/** Listener for behavior instance events. */
+	interface Listener
+		/** Example event. */
+		func void exampleEvent(Instance instance)
+	end
+	
+	/** Default implementation of behavior instance listener. */
+	class DefaultListener implements Listener
+		/** Create default listener. */
+		func new()
+		end
+		
+		func void exampleEvent(Instance instance)
+		end
+	end
+	
+	/** Factory creating listeners. */
+	interface ListenerFactory
+		/** Create listener. */
+		func Listener createListener(Instance instance)
+	end
+	
+	/**
+	 * Factory creating listeners using block.
+	 * 
+	 * Block receives as argument the behavior instance and returns the listener. For use in
+	 * simple cases when you do not want to create a separate behavior creating and adding the
+	 * listener at creation time.
+	 * 
+	 * Example usage:
+	 * \code{.ds}
+	 * class MyListener extends ${1:ECBMyGameBehavior}.DefaultListener
+	 *   func void exampleEvent(Instance instance)
+	 *     // do something
+	 *   end
+	 * end
+	 * 
+	 * behavior.addBlockListenerFactory(block ${1:ECBMyGameBehavior}.Instance instance
+	 *   return MyListener.new()
+	 * end))
+	 * \endcode
+	 */
+	class BlockListenerFactory implements ListenerFactory
+		var Block pBlock
+		
+		/**
+		 * Create factory using block receiving Instance as parameter returning Listener.
+		 * 
+		 * Block receives as argument the behavior instance and returns the listener.
+		 */
+		func new(Block blockFactory)
+			if blockFactory == null
+				throw ENullPointer.new()
+			end
+			pBlock = blockFactory
+		end
+		
+		func Listener createListener(Instance instance)
+			return pBlock.run(instance) cast Listener
+		end
+	end
+	
 	
 	/** Element class behavior instance. */
 	class Instance extends DefaultECBehaviorInstance
-		var ${1:ECBMyGameBehavior} pECBehavior
+		/** Element class behavior. */
+		public var ${1:ECBMyGameBehavior} ecBehavior
+		
+		/** Listeners for behavior instance events as \ref Array of \ref Listener. */
+		public var Array listeners
 		
 		
 		/** Create element class behavior instance. */
 		func new(${1:ECBMyGameBehavior} ecbehavior, BehaviorElement element) super(element)
-			pECBehavior = ecbehavior
+			this.ecBehavior = ecbehavior
+			listeners = Array.new()
+		end
+		
+		func void dispose()
+			listeners = null
+			super.dispose()
+		end
+		
+		func void init(StubElement stub)
+			ecBehavior.listenerFactories.forEach(block ListenerFactory each
+				listeners.add(each.createListener(this))
+			end)
 		end
 		
 		
-		/** Element class behavior. */
-		func ${1:ECBMyGameBehavior} getECBehavior()
-			return pECBehavior
+		/** Notify all listeners about example event. */
+		func void notifyExampleEvent()
+			listeners.forEach(block Listener each
+				each.exampleEvent(this)
+			end)
 		end
 	end
 	
 	
-	/** Create element class behavior. */
+	/** Prefix for element class properties. */
+	public var String prefix
+	
+	/** Listener factories as array of \ref ListenerFactory. */
+	public var SafeArray listenerFactories
+	
+	
+	/** Create element class behavior with empty identifier. */
 	func new(BehaviorElementClass eclass) this(eclass, "")
 	end
 	
-	/** Create element class behavior. */
+	/**
+	 * Create element class behavior with identifier.
+	 * 
+	 * Required if you need to create multiple instance of this behavior.
+	 */
 	func new(BehaviorElementClass eclass, String id) this(eclass, id,\
 	id.empty() if "${2:myGameBehavior}" else "${2:myGameBehavior}(" + id + ")")
 	end
@@ -84,6 +178,9 @@ class ${1:ECBMyGameBehavior} extends DefaultECBehavior
 	end
 	
 	func new(BehaviorElementClass eclass, String id, String subID, String prefix) super(eclass, id)
+		this.prefix = prefix
+		listenerFactories = SafeArray.new()
+		
 		// Add element class properties using prefix
 		
 		// myProperty = ECPString.new(prefix + "myProperty", "default value")
@@ -95,6 +192,36 @@ class ${1:ECBMyGameBehavior} extends DefaultECBehavior
 		
 		// Add behavior to element class
 		eclass.addBehavior(this)
+	end
+	
+	func void dispose()
+		listenerFactories = null
+		super.dispose()
+	end
+	
+	
+	/**
+	 * Add listener factory using block.
+	 * 
+	 * Block receives as argument the behavior instance and returns the listener. For use in
+	 * simple cases when you do not want to create a separate behavior creating and adding the
+	 * listener at creation time.
+	 * 
+	 * Example usage:
+	 * \code{.ds}
+	 * class MyListener extends ${1:ECBMyGameBehavior}.DefaultListener
+	 *   func void exampleEvent(Instance instance)
+	 *     // do something
+	 *   end
+	 * end
+	 * 
+	 * behavior.addListenerFactory(block ${1:ECBMyGameBehavior}.Instance instance
+	 *   return MyListener.new()
+	 * end))
+	 * \endcode
+	 */
+	func void addBlockListenerFactory(Block blockFactory)
+		listenerFactories.add(BlockListenerFactory.new(blockFactory))
 	end
 	
 	

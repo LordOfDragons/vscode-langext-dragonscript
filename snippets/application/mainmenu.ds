@@ -1,0 +1,281 @@
+namespace ${3:MyGame}
+
+pin Dragengine.Gui.Events
+pin Dragengine.Gui.Layouts
+pin Dragengine.StateMachineSystem
+pin Dragengine.Utils
+pin Dragengine.BehaviorTreeSystem
+
+
+/**
+ * ${1:GAMainMenu} main menu application behavior.
+ * 
+ * This behavior allows managing a main menu window using application state machines as well as
+ * sending events to them.
+ * 
+ * Application behavior actions and conditions have the prefix "${2:mainMenu}.".
+ * 
+ * To make the main menu available to the application create behavior in
+ * \ref BaseGameApp#createAppBehaviors() like this:
+ * \code{.ds}
+ * protected func void createAppBehaviors()
+ *   super.createAppBehaviors()
+ *   addBehavior(${1:GAMainMenu}.new())
+ * end
+ * \endcode
+ */
+class ${1:GAMainMenu} extends DefaultGABehavior
+	/**
+	 * Main menu window.
+	 */
+	class WindowMainMenu extends Window
+		/**
+		 * Action listener for the showing settings window.
+		 * 
+		 * Drag[en]gine provides \ref WindowSettings to simplify creating settings windows.
+		 * Basically this is a sheets driven window allowing for custom setting sheets to be added
+		 * in addition to game engine related sheets. This avoids the need to create setting
+		 * sheets for things like graphics settings.
+		 */
+		class ActionSettings implements ActionListener
+			/**
+			 * Sheet for editing key bindings.
+			 * 
+			 * \ref WSSEditBindings takes care of providing the UI and editing logic. This class
+			 * is only required to define which bindings the user can edit.
+			 */
+			class SheetEditBindings extends WSSEditBindings
+				func new()
+				end
+				
+				protected func void addCommands(EditBindingsPanel editBindings)
+					super.addCommands(editBindings)
+					
+					var Array list = Array.new()
+					modelAddButton(list, "action1")
+					editBindings.getModel().addAll(list)
+				end
+			end
+			
+			public var WindowMainMenu window
+			
+			func new(WindowMainMenu window)
+				this.window = window
+			end
+			
+			func void onAction(ActionEvent event)
+				var Point size = BaseGameApp.getApp().getDesktop().getSize() * 8 / 10
+				
+				var WindowSettings windowSettings = WindowSettings.new(size)
+				// windowSettings.addSheet(WSSMyGameSettings.new())
+				windowSettings.addSheet(SheetEditBindings.new())
+				windowSettings.addSheet(WSSModuleParameters.new())
+				windowSettings.show(window, false, WindowModal.Placement.desktop)
+			end
+		end
+		
+		
+		/** Create window filling the entire view. */
+		func new() super(Point.new(), GraphicSystem.getWindowSize())
+			runWhileBlockingLayout(block
+				setCanMaximize(false)
+				setCanMinimize(false)
+				setCanReorder(false)
+				setCanClose(false)
+				setWindowState(WindowState.maximized)
+				setDesignerSelector("Window.MainMenu")
+				
+				// Set layout to use. Stack layout allows layering overlapping UI panels if needed
+				setLayout(StackLayout.new())
+				
+				// This example adds a conventional main menu with a start and quit button.
+				// The \ref CentrizedBoxLayout lays out child widgets in a box along the Y axis.
+				// The entire box is centered inside the window using the horizontal and vertical
+				// placement values. Here the box is located 75% from the left border and 25%
+				// from the top border
+				addWidget(Panel.new(CentrizedBoxLayout.new(LayoutAxis.y, 10, 0.75, 0.25), block Panel p
+					// \ref GABehaviorStateMachine.ActionRunEvent is a simple \ref ActionListener
+					// implementation sending an event to all application state machines.
+					// If you want to also use behavior listeners, you have to create an custom
+					// implementation of \ref ActionListener doing so. In general though button
+					// actions like those here are best send to state machines instead of script
+					// listeners to take advantage of the state machine architecture.
+					var Button button = Button.new("@UI.MainWindow.StartGame",\
+						GABehaviorStateMachine.ActionRunEvent.new("button.start"))
+					button.setDesignerSelector("Button.WindowMainMenu.Start")
+					p.addWidget(button)
+					
+					button = Button.new("@UI.MainWindow.Quit",\
+						GABehaviorStateMachine.ActionRunEvent.new("button.quit"))
+					button.setDesignerSelector("Button.WindowMainMenu.Quit")
+					p.addWidget(button)
+				end))
+				
+				// If you need inputs like \ref TextField, use "${2:mainMenu}.update" and
+				// "${2:mainMenu}.check" to validate and process the input in state machines.
+			end)
+		end
+	end
+	
+	/**
+	 * BTSM action "${2:mainMenu}.set".
+	 * 
+	 * Example usage:
+	 * \code{.xml}
+	 * <action name='${2:mainMenu}.set'>
+	 *   <parameter name='property1' value='1.5'/>
+	 * </action>
+	 * \endcode
+	 */
+	private class BTSMASet extends BTSMActionCondition
+		var ${1:GAMainMenu} pInstance
+		
+		func new(${1:GAMainMenu} instance)
+			pInstance = instance
+		end
+		
+		func BTResult runActionShared(Object context, Dictionary parameters)
+			var Object value
+			
+			// Example of showing or hiding the window
+			value = parameters.getAt("visible", null)
+			if value != null
+				pInstance.window.setVisible(value.equals("true"))
+			end
+			
+			return BTResult.success
+		end
+	end
+	
+	/**
+	 * BTSM action "${2:mainMenu}.update".
+	 * 
+	 * Example usage:
+	 * \code{.xml}
+	 * <action name='${2:mainMenu}.update'>
+	 *   <parameter name='doThis' value='data'/>
+	 * </action>
+	 * \endcode
+	 */
+	private class BTSMAUpdate extends BTSMActionCondition
+		var ${1:GAMainMenu} pInstance
+		
+		func new(${1:GAMainMenu} instance)
+			pInstance = instance
+		end
+		
+		func BTResult runActionShared(Object context, Dictionary parameters)
+			var Object value
+			
+			// Example of creating the window
+			if parameters.has("create")
+				pInstance.createWindow()
+			end
+			
+			value = parameters.getAt("doThis", null)
+			if value != null
+				// var String param1 = parameters.getAt("doThis.param1", "default value") cast String
+				// pInstance.doThis(param1)
+			end
+			
+			return BTResult.success
+		end
+	end
+	
+	/**
+	 * BTSM condition "${2:mainMenu}.check".
+	 * 
+	 * Can be used as condition to check application behavior state.
+	 * Example usage in a behavior tree:
+	 * \code{.xml}
+	 * <action name='${2:mainMenu}.update'>
+	 *   <condition>${2:mainMenu}.check</condition>
+	 *   <parameter name='${2:mainMenu}.enabled' value='true'/>
+	 * 
+	 *   <!-- These parameters are for the update action -->
+	 *   <parameter name='doThis' value='data'/>
+	 * </action>
+	 * \endcode
+	 */
+	private class BTSMACheck extends BTSMCondition
+		var ${1:GAMainMenu} pInstance
+		
+		func new(${1:GAMainMenu} instance) super("${2:mainMenu}.")
+			pInstance = instance
+		end
+		
+		func bool evaluateConditionShared(String prefix, Object context, Dictionary parameters)
+			var bool result = true
+			var Object value
+			
+			// Check if the window is visible
+			value = parameters.getAt(prefix + "visible", null)
+			if value != null
+				result &= value.equals("true")
+			end
+			
+			return result
+		end
+	end
+	
+	
+	/** Prefix for state machine actions, conditions and parameters. */
+	public var String prefix
+	
+	/** BTSM helper for managing state machines. */
+	public var GAComposeBTSM btsms
+	
+	/** The actual window. */
+	public var WindowMainMenu window
+	
+	
+	/** Create application behavior. */
+	func new()
+		prefix = "${2:mainMenu}."
+	end
+	
+	func void cleanUp()
+		btsms = null
+		destroyWindow()
+	end
+	
+	func void initGame()
+		btsms = GAComposeBTSM.new()
+		btsms.addAllAction(prefix, "set", BTSMASet.new(this))
+		btsms.addAllAction(prefix, "update", BTSMAUpdate.new(this))
+		btsms.addAllCondition(prefix, "check", BTSMACheck.new(this))
+		
+		// Window is not created here since games typically have intro sequences like logos
+		// or an intro video. Use the state machine action "${2:mainMenu}.update" to create
+		// the window at the appropriate time.
+	end
+	
+	
+	/**
+	 * Create the main menu window if it does not already exist.
+	 */
+	func void createWindow()
+		if window == null
+			window = WindowMainMenu.new()
+			BaseGameApp.getApp().getDesktop().addWindow(window)
+		end
+	end
+	
+	/**
+	 * Destroy the main menu window if it exists.
+	 */
+	func void destroyWindow()
+		if window != null
+			window.safeDispose()
+			window = null
+		end
+	end
+	
+	
+	/** Get main menu application behavior or null if absent. */
+	static func ${1:GAMainMenu} getBehaviorInApp()
+		return BaseGameApp.getApp().findBehavior(block ${1:GAMainMenu} each
+			return true
+		end) cast ${1:GAMainMenu}
+	end
+end

@@ -1,5 +1,9 @@
 # Change Log
 
+## 2.7.0
+
+- Added new file templates for game world behavior, game app behavior and state machines
+
 ## 2.6.2
 
 - Fixed potential server crash on Windows if delga cache can not be deleted

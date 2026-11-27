@@ -1,0 +1,258 @@
+namespace ${3:MyGame}
+
+pin Dragengine.Scenery
+pin Dragengine.Preloading
+pin Dragengine.TriggerSystem
+pin Dragengine.Utils
+pin Dragengine.BehaviorTreeSystem
+pin Dragengine.StateMachineSystem
+
+
+/**
+ * ${1:GWBMyGameBehavior} game world behavior.
+ * 
+ * Game world behavior properties have the prefix "${2:myGameBehavior}.".
+ */
+class ${1:GWBMyGameBehavior} extends DefaultGWBehavior
+	/**
+	 * Game world behavior factory.
+	 * 
+	 * Add instance to \ref BaseGameApp#createAndAddGWBehaviorFactories() to make the behavior
+	 * available for use in game worlds like this:
+	 * \code{.ds}
+	 * protected func void createAndAddGWBehaviorFactories()
+	 *   super.createAndAddGWBehaviorFactories()
+	 *   getGWBehaviorFactories().add(${1:GWBMyGameBehavior}.Factory.new())
+	 * end
+	 * \endcode
+	 * 
+	 * You can now add this behavior to a game world using the IGDE World Editor.
+	 * You can also add this behavior in script code to a game world without using the factory.
+	 */
+	class Factory extends DefaultGWBehaviorFactory
+		func new() super("${1:GWBMyGameBehavior}")
+		end
+		
+		func GWBehavior addBehavior(GameWorld gameWorld, String id)
+			// If the behavior can only be added once per game world, ensure the ID is empty
+			//assertIdEmpty(id)
+			
+			var ${1:GWBMyGameBehavior} instance = ${1:GWBMyGameBehavior}.new(gameWorld, id)
+			gameWorld.addBehavior(instance)
+			return instance
+		end
+	end
+	
+	/**
+	 * BTSM action "${2:myGameBehavior}.set".
+	 * 
+	 * This action can be used to set properties of the behavior from a behavior tree or state machine.
+	 * 
+	 * Example usage:
+	 * \code{.xml}
+	 * <action name='gameWorld'>
+	 *   <parameter name='action'>${2:myGameBehavior}.set</parameter>
+	 *   <parameter name='property1' value='1.5'/>
+	 *   <parameter name='enabled' value='false'/>
+	 * </action>
+	 * \endcode
+	 */
+	class BTSMASet extends BTSMActionCondition
+		var ${1:GWBMyGameBehavior} pInstance
+		
+		func new(${1:GWBMyGameBehavior} instance)
+			pInstance = instance
+		end
+		
+		func BTResult runActionShared(Object context, Dictionary parameters)
+			var Object value
+			
+			// Example of setting a string property
+			value = parameters.getAt("property1", null)
+			if value != null
+				// pInstance.setProperty1((value cast String).toFloat())
+			end
+			
+			// Example of setting a boolean property
+			value = parameters.getAt("enabled", null)
+			if value != null
+				// pInstance.setEnabled(value.equals("true"))
+			end
+			
+			return BTResult.success
+		end
+	end
+	
+	/**
+	 * BTSM action "${2:myGameBehavior}.update".
+	 * 
+	 * This action can be used to trigger actions in the behavior from a behavior tree or state machine.
+	 * This can be a single action to trigger multiple actions depending on what parameters
+	 * are set or multiple actions with different names. Using a single action is usually
+	 * simpler to use and maintain by adding more parameters if required.
+	 * 
+	 * Example usage:
+	 * \code{.xml}
+	 * <action name='gameWorld'>
+	 *   <parameter name='action'>${2:myGameBehavior}.update</parameter>
+	 * 
+	 *   <!-- do action 'doThis' -->
+	 *   <parameter name='doThis' value='data'/>
+	 * 
+	 *   <!-- if more than one data is necessary add more parameters as needed. -->
+	 *   <parameter name='doThis.param1' value='additional data'/>
+	 * </action>
+	 * \endcode
+	 */
+	class BTSMAUpdate extends BTSMActionCondition
+		var ${1:GWBMyGameBehavior} pInstance
+		
+		func new(${1:GWBMyGameBehavior} instance)
+			pInstance = instance
+		end
+		
+		func BTResult runActionShared(Object context, Dictionary parameters)
+			var Object value
+			
+			value = parameters.getAt("doThis", null)
+			if value != null
+				// var String param1 = parameters.getAt("doThis.param1", "default value") cast String
+				// pInstance.doThis(param1)
+			end
+			
+			return BTResult.success
+		end
+	end
+	
+	/**
+	 * BTSM condition "${2:myGameBehavior}.check"
+	 * 
+	 * This action can be used both as an action and a condition. If used as an action can
+	 * be used to check behavior instance properties to fail a sequence if a precondition
+	 * is not fulfilled.
+	 * 
+	 * Example usage as action in a behavior tree:
+	 * \code{.xml}
+	 * <sequence>
+	 *   <action name='gameWorld'>
+	 *     <parameter name='action'>${2:myGameBehavior}.check</parameter>
+	 *     <parameter name='enabled' value='true'/>
+	 *   </action>
+	 *   
+	 *   <!-- actions here run only if the check succeeded -->
+	 * </sequence>
+	 * \endcode
+	 * 
+	 * If used as a condition this allows to fail an action like this:
+	 * \code{.xml}
+	 * <action name='gameWorld'>
+	 *   <condition>gameWorld</condition>
+	 *   <parameter name='gameWorld.condition' value='${2:myGameBehavior}.check'/>
+	 *   <parameter name='gameWorld.${2:myGameBehavior}.enabled' value='true'/>
+	 *   
+	 *   <!-- these parameters apply to BTSMAUpdate if the condition is fulfilled -->
+	 *   <parameter name='action'>${2:myGameBehavior}.update</parameter>
+	 *   <parameter name='doThis' value='data'/>
+	 * </action>
+	 * \endcode
+	 * 
+	 * If multiple behaviors with different identifiers are present in the element class
+	 * the condition type becomes "${2:myGameBehavior}(id).check" and the respective parameters
+	 * become "gameWorld.${2:myGameBehavior}(id).parameter".
+	 */
+	private class BTSMACheck extends BTSMCondition
+		var ${1:GWBMyGameBehavior} pInstance
+		
+		func new(${1:GWBMyGameBehavior} instance) super("gameWorld." + instance.prefix)
+			pInstance = instance
+		end
+		
+		func bool evaluateConditionShared(String prefix, Object context, Dictionary parameters)
+			var bool result = true
+			var Object value
+			
+			value = parameters.getAt(prefix + "enabled", null)
+			if value != null
+				// result &= pInstance.getEnabled() == value.equals("true")
+			end
+			
+			return result
+		end
+	end
+	
+	/** Listener. */
+	interface Listener
+		func void exampleEvent(${1:GWBMyGameBehavior} instance)
+	end
+	
+	/** Default listener. */
+	class DefaultListener implements Listener
+		func new()
+		end
+		
+		func void exampleEvent(${1:GWBMyGameBehavior} instance)
+		end
+	end
+	
+	
+	/** Prefix for stub properties and BTSM actions, conditions and parameters. */
+	public var String prefix
+	
+	/** Listeners for behavior events as array of \ref Listener. */
+	public var SafeArray listeners
+	
+	
+	/** Create game world behavior instance with empty identifier. */
+	func new(GameWorld gameWorld) this(gameWorld, "")
+	end
+	
+	/**
+	 * Create game world behavior instance with identifier.
+	 * 
+	 * Required if you need to create multiple instance of this behavior.
+	 */
+	func new(GameWorld gameWorld, String id) super(gameWorld, id)
+		prefix = id.empty() if "${2:myGameBehavior}." else "${2:myGameBehavior}(" + id + ")."
+		listeners = SafeArray.new()
+		
+		// Add actions and conditions to game world BTSM behavior
+		var GWBehaviorBTSM btsm = gameWorld.getBehaviorBTSM()
+		btsm.setAction(prefix + "set", BTSMASet.new(this))
+		btsm.setAction(prefix + "update", BTSMAUpdate.new(this))
+		btsm.setActionCondition(prefix + "check", BTSMACheck.new(this))
+	end
+	
+	func void dispose()
+		listeners.removeAll()
+		super.dispose()
+	end
+	
+	func void init(StubGameWorld stub)
+		// Read properties from the stub here, for example:
+		// goalCount = stub.getPropertyIntFor(prefix + "goalCount", 5)
+	end
+	
+	
+	/** Notify all listeners and state machines about example event. */
+	func void notifyExampleEvent()
+		listeners.forEach(block Listener each
+			each.exampleEvent(this)
+		end)
+		getGameWorld().getBehaviorBTSM().runSMEvent(prefix + "exampleEvent")
+	end
+	
+	
+	/** Get instance in game world or null if absent. */
+	static func ${1:GWBMyGameBehavior} getInstanceIn(GameWorld gameWorld)
+		return gameWorld.findBehavior(block ${1:GWBMyGameBehavior} each
+			return true
+		end) cast ${1:GWBMyGameBehavior}
+	end
+	
+	/** Get instance in game world with identifier or null if absent. */
+	static func ${1:GWBMyGameBehavior} getInstanceIn(GameWorld gameWorld, String id)
+		return gameWorld.findBehavior(block ${1:GWBMyGameBehavior} each
+			return each.getID().equals(id)
+		end) cast ${1:GWBMyGameBehavior}
+	end
+end

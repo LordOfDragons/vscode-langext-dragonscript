@@ -19,7 +19,7 @@
 		"dragonscript",
 		"dragengine"
 	],
-	"version": "2.6.2",
+	"version": "2.7.0",
 	"engines": {
 		"vscode": "^1.67.0"
 	},
@@ -211,7 +211,15 @@
 				"group": "file"
 				}
 			]
-		}
+		},
+		"keybindings": [
+			{
+				"command": "dragonscript.saveTemplateFile",
+				"key": "ctrl+s",
+				"mac": "cmd+s",
+				"when": "editorTextFocus && dragonscript.isTemplateFile"
+			}
+		]
 	},
 	"scripts": {
 		"vscode:prepublish": "npm run dist-compile",
