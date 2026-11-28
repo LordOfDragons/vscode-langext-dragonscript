@@ -76,7 +76,7 @@
 	{
 		"group": "Application Behavior",
 		"label": "Game",
-		"description": "Drag[en]gine application behavior with game features like player control, bindings and commands",
+		"description": "Drag[en]gine application behavior with game features",
 		"templateFile": "application/game.ds"
 	},
 	{

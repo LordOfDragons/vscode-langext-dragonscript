@@ -1,4 +1,4 @@
-namespace MyGame
+namespace ${2:MyGame}
 
 pin Dragengine.CameraDirectors
 pin Dragengine.Gui
