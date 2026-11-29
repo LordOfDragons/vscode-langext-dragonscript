@@ -252,7 +252,11 @@
 		"ovsx": "^1.4.0",
 		"proper-lockfile": "^4.1.2",
 		"punycode": "^2.3.1",
-		"vsce": "^2.15.0",
 		"vscode-uri": "^3.0.8"
+	},
+	"allowScripts": {
+		"esbuild@0.27.7": true,
+		"keytar@7.9.0": true,
+		"@vscode/vsce-sign": false
 	}
 }
