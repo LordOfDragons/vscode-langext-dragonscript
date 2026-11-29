@@ -1,0 +1,112 @@
+[
+	{
+		"group": "Basic",
+		"label": "Game",
+		"description": "Drag[en]gine game application class",
+		"templateFile": "game_class.ds"
+	},
+	{
+		"group": "Basic",
+		"label": "Game Loader",
+		"description": "Drag[en]gine game loader class",
+		"templateFile": "game_loader_class.ds"
+	},
+	
+	
+	{
+		"group": "Element Class Behavior",
+		"label": "Basic",
+		"description": "Drag[en]gine element class behavior",
+		"templateFile": "element_class/basic.ds"
+	},
+	{
+		"group": "Element Class Behavior",
+		"label": "Basic with Listener",
+		"description": "Drag[en]gine element class behavior with listener support",
+		"templateFile": "element_class/listener.ds"
+	},
+	{
+		"group": "Element Class Behavior",
+		"label": "Basic with BT/SM",
+		"description": "Drag[en]gine element class behavior with behavior tree and state machine support",
+		"templateFile": "element_class/btsm.ds"
+	},
+	{
+		"group": "Element Class Behavior",
+		"label": "Basic with Listener and BT/SM",
+		"description": "Drag[en]gine element class behavior with behavior tree, state machine and listener support",
+		"templateFile": "element_class/btsm_listener.ds"
+	},
+	
+	
+	{
+		"group": "Attachable Element Class Behavior",
+		"label": "Basic",
+		"description": "Drag[en]gine attachable element class behavior",
+		"templateFile": "element_class/attachable/basic.ds"
+	},
+	
+	
+	{
+		"group": "Game World Behavior",
+		"label": "Basic",
+		"description": "Drag[en]gine game world behavior",
+		"templateFile": "game_world/basic.ds"
+	},
+	{
+		"group": "Game World Behavior",
+		"label": "Basic with Listener",
+		"description": "Drag[en]gine game world behavior with listener support",
+		"templateFile": "game_world/listener.ds"
+	},
+	
+	
+	{
+		"group": "Application Behavior",
+		"label": "Basic",
+		"description": "Drag[en]gine application behavior",
+		"templateFile": "application/basic.ds"
+	},
+	{
+		"group": "Application Behavior",
+		"label": "Basic with Listener",
+		"description": "Drag[en]gine application behavior with listener support",
+		"templateFile": "application/listener.ds"
+	},
+	{
+		"group": "Application Behavior",
+		"label": "Game",
+		"description": "Drag[en]gine application behavior with game features",
+		"templateFile": "application/game.ds"
+	},
+	{
+		"group": "Application Behavior",
+		"label": "Game with Listener",
+		"description": "Drag[en]gine application behavior with game features and listener support",
+		"templateFile": "application/game_listener.ds"
+	},
+	{
+		"group": "Application Behavior",
+		"label": "Main Menu",
+		"description": "Drag[en]gine application behavior with main menu window",
+		"templateFile": "application/mainmenu.ds"
+	},
+	
+	
+	{
+		"group": "State Machine",
+		"label": "Game",
+		"description": "Drag[en]gine state machine for basic game application logic",
+		"templateFile": "statemachine/game.desm",
+		"fileName": "game.desm",
+		"language": "xml"
+	},
+	{
+		"group": "State Machine",
+		"label": "Single Player",
+		"description": "Drag[en]gine state machine for single player game logic",
+		"templateFile": "statemachine/singlePlayer.desm",
+		"fileName": "singlePlayer.desm",
+		"language": "xml"
+	}
+]

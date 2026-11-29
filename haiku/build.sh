@@ -10,7 +10,7 @@ rm -rf \
 
 npm install || exit 1
 npm install \
-	typescript \
+	typescript@^6.0.0 \
 	vscode-uri \
 	proper-lockfile \
 	yauzl-promise \

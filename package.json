@@ -19,9 +19,9 @@
 		"dragonscript",
 		"dragengine"
 	],
-	"version": "2.4.2",
+	"version": "2.7.1",
 	"engines": {
-		"vscode": "^1.63.0"
+		"vscode": "^1.67.0"
 	},
 	"categories": [
 		"Programming Languages"
@@ -157,6 +157,12 @@
 					"default": "",
 					"description": "Path to Drag[en]gine installation. Use empty string to auto-detect."
 				},
+				"dragonscriptLanguage.scriptVersion": {
+					"scope": "resource",
+					"type": "string",
+					"default": "",
+					"description": "Drag[en]gine DragonScript version to validate against (e.g. '1.33'). Use empty string to use the latest available version. If the version is not found in the local Drag[en]gine installation it is downloaded from the online release repository."
+				},
 				"dragonscriptLanguage.requiresPackageDragengine": {
 					"scope": "resource",
 					"type": "boolean",
@@ -190,7 +196,30 @@
 					"description": "Enables semantic highlighting overrides (write variable = underline, deprecated = strike-through)."
 				}
 			}
-		}
+		},
+		"commands": [
+			{
+				"command": "dragonscript.createNewFileFromTemplate",
+				"title": "DragonScript File",
+				"category": "DragonScript"
+			}
+		],
+		"menus": {
+			"file/newFile": [
+				{
+					"command": "dragonscript.createNewFileFromTemplate",
+					"group": "file"
+				}
+			]
+		},
+		"keybindings": [
+			{
+				"command": "dragonscript.saveTemplateFile",
+				"key": "ctrl+s",
+				"mac": "cmd+s",
+				"when": "editorTextFocus && dragonscript.isTemplateFile"
+			}
+		]
 	},
 	"scripts": {
 		"vscode:prepublish": "npm run dist-compile",
@@ -212,16 +241,22 @@
 		"esbuild": "^0.27.4",
 		"eslint": "^8.13.0",
 		"typescript": "^4.7.2",
-		"yauzl-promise": "^4.0.0"
+		"yauzl-promise": "^4.0.0",
+		"@vscode/vsce": "^3.5.0",
+		"ovsx": "^1.4.0"
 	},
 	"dependencies": {
 		"@node-rs/crc32": "^1.10.6",
 		"@types/proper-lockfile": "^4.1.4",
-		"@vscode/vsce": "^3.5.0",
 		"minimatch": "^10.2.4",
 		"npm": "^11.11.1",
 		"proper-lockfile": "^4.1.2",
 		"punycode": "^2.3.1",
 		"vscode-uri": "^3.0.8"
+	},
+	"allowScripts": {
+		"esbuild@0.27.7": true,
+		"keytar@7.9.0": true,
+		"@vscode/vsce-sign": false
 	}
 }

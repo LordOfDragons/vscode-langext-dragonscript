@@ -23,15 +23,22 @@
  */
 
 import * as path from 'path'
+import * as fs from 'fs'
 import {
 	workspace,
 	ExtensionContext,
 	ExtensionMode,
 	ConfigurationTarget,
+	SnippetString,
 	window,
 	TextEditor,
 	commands,
-	Range
+	Range,
+	languages,
+	LanguageStatusSeverity,
+	Uri,
+	QuickInputButtons,
+	QuickPickItem
 } from 'vscode'
 
 import {
@@ -211,6 +218,7 @@ export function activate(context: ExtensionContext) {
 	// Start the client. This will also launch the server
 	client.start();
 	
+	registerLanguageStatus(context);
 	registerXmlSchemaAssociations();
 	
 	/*
@@ -221,6 +229,7 @@ export function activate(context: ExtensionContext) {
 	*/
 	
 	activateModifications(context)
+	registerTemplates(context);
 }
 
 export function deactivate(): Thenable<void> | undefined {
@@ -230,6 +239,62 @@ export function deactivate(): Thenable<void> | undefined {
 interface XmlSchemaAssociationEntry {
 	pattern: string;
 	systemId: string;
+}
+
+function registerLanguageStatus(context: ExtensionContext) {
+	// project script version
+	const itemProjectVersion = languages.createLanguageStatusItem(
+		'dragonscript.projectScriptVersion',
+		{ language: 'dragonscript' }
+	);
+	itemProjectVersion.name = 'Project Script Version';
+	itemProjectVersion.text = 'loading...';
+	itemProjectVersion.detail = 'Project Script version';
+	itemProjectVersion.severity = LanguageStatusSeverity.Information;
+	itemProjectVersion.busy = true;
+	context.subscriptions.push(itemProjectVersion);
+	
+	// editor script version
+	const itemVersion = languages.createLanguageStatusItem(
+		'dragonscript.scriptVersion',
+		{ language: 'dragonscript' }
+	);
+	itemVersion.name = 'Editor Script Version';
+	itemVersion.text = 'loading...';
+	itemVersion.detail = 'Editor Script version';
+	itemVersion.severity = LanguageStatusSeverity.Information;
+	itemVersion.busy = true;
+	itemVersion.command = {
+		title: 'Configure',
+		command: 'workbench.action.openSettings',
+		arguments: ['dragonscriptLanguage.scriptVersion']
+	};
+	context.subscriptions.push(itemVersion);
+	
+	// language status
+	client.onReady().then(() => {
+		client.onNotification('dragonscript/scriptVersion', (params: { version: string, projectVersion: string }) => {
+			// project script version
+			if (params.projectVersion) {
+				itemProjectVersion.text = `${params.projectVersion}`;
+				itemProjectVersion.severity = LanguageStatusSeverity.Information;
+			} else {
+				itemProjectVersion.text = '??';
+				itemProjectVersion.severity = LanguageStatusSeverity.Warning;
+			}
+			itemProjectVersion.busy = false;
+			
+			// editor script version
+			if (params.version) {
+				itemVersion.text = `${params.version}`;
+				itemVersion.severity = LanguageStatusSeverity.Information;
+			} else {
+				itemVersion.text = '??';
+				itemVersion.severity = LanguageStatusSeverity.Warning;
+			}
+			itemVersion.busy = false;
+		});
+	});
 }
 
 function registerXmlSchemaAssociations() {
@@ -325,4 +390,164 @@ function registerXmlSchemaAssociations() {
 	if (changed) {
 		config.update("fileAssociations", associations, ConfigurationTarget.Workspace);
 	}
+}
+
+interface TemplateEntry {
+	label: string
+	description: string
+	templateFile: string
+	group: string
+	fileName?: string
+	language?: string
+}
+
+function registerTemplates(context: ExtensionContext) {
+	type TemplatePickItem = QuickPickItem & {
+		group?: string
+		entry?: TemplateEntry
+	}
+	
+	function pickTemplate(entries: TemplateEntry[]): Promise<TemplateEntry | undefined> {
+		return new Promise(resolve => {
+			const picker = window.createQuickPick<TemplatePickItem>();
+			const groups = Array.from(new Set(entries.map(entry => entry.group)));
+			
+			const showGroups = () => {
+				picker.placeholder = 'Select a DragonScript template group';
+				picker.buttons = [];
+				picker.value = '';
+				picker.items = groups.map(group => ({ label: group, group }));
+			};
+			
+			const showTemplates = (group: string) => {
+				picker.placeholder = 'Select a DragonScript file template';
+				picker.buttons = [QuickInputButtons.Back];
+				picker.value = '';
+				picker.items = entries
+					.filter(entry => entry.group === group)
+					.map(entry => ({ label: entry.label, detail: entry.description, entry }));
+			};
+			
+			picker.onDidAccept(() => {
+				const item = picker.selectedItems[0];
+				if (!item) return;
+				if (item.entry) {
+					resolve(item.entry);
+					picker.hide();
+				} else if (item.group) {
+					showTemplates(item.group);
+				}
+			});
+			picker.onDidTriggerButton(button => {
+				if (button === QuickInputButtons.Back) showGroups();
+			});
+			picker.onDidHide(() => {
+				resolve(undefined);
+				picker.dispose();
+			});
+			
+			showGroups();
+			picker.show();
+		});
+	}
+	
+	const templateDocs = new Map<string, TemplateEntry>();
+	let templateCommand = commands.registerCommand('dragonscript.createNewFileFromTemplate', async () => {
+		const registryPath = path.join(context.extensionPath, 'snippets', 'dragonscript-templates.json');
+		const entries: TemplateEntry[] = JSON.parse(fs.readFileSync(registryPath, 'utf8'));
+		
+		const selected = await pickTemplate(entries);
+		if (!selected) return;
+		
+		const templatePath = path.join(context.extensionPath, 'snippets', selected.templateFile);
+		const content = fs.readFileSync(templatePath, 'utf8');
+		
+		const doc = await workspace.openTextDocument({ language: selected.language || 'dragonscript' });
+		templateDocs.set(doc.uri.toString(), selected);
+		
+		const editor = await window.showTextDocument(doc);
+		await editor.insertSnippet(new SnippetString(content));
+	});
+	
+	const updateContext = (editor: TextEditor | undefined) => {
+		const isTemplate = !!editor && templateDocs.has(editor.document.uri.toString());
+		commands.executeCommand('setContext', 'dragonscript.isTemplateFile', isTemplate);
+	};
+	
+	context.subscriptions.push(
+		window.onDidChangeActiveTextEditor(updateContext),
+		workspace.onDidCloseTextDocument(doc => templateDocs.delete(doc.uri.toString()))
+	);
+	
+	const saveTemplateCommand = commands.registerCommand('dragonscript.saveTemplateFile', async () => {
+		const editor = window.activeTextEditor;
+		if (!editor) return;
+		
+		const text = editor.document.getText();
+		const templateEntry = templateDocs.get(editor.document.uri.toString());
+		
+		let fileName: string | undefined = templateEntry?.fileName;
+		let filters: { [name: string]: string[] } = {'All Files': ['*']};
+		
+		if (fileName) {
+			if (fileName.endsWith('.desm')) {
+				filters['Drag[en]gine State Machine'] = ['desm'];
+			} else {
+				filters['Drag[en]gine Resource'] = [fileName.split('.').pop() || 'ds'];
+			}
+			
+		} else {
+			// match DragonScript class or interface declaration
+			const match = text.match(/\b(?:class|interface)\s+([A-Za-z_][A-Za-z0-9_]*)/);
+			fileName = match ? `${match[1]}.ds` : 'NewClass.ds';
+			
+			filters['DragonScript'] = ['ds'];
+		}
+		
+		const workspaceFolder = workspace.workspaceFolders?.[0]?.uri;
+		let targetDir = workspaceFolder;
+		
+		const config = workspace.getConfiguration('dragonscriptLanguage', workspaceFolder);
+		
+		if (templateEntry?.fileName) {
+			if (workspaceFolder) {
+				if (templateEntry.fileName.endsWith('.desm')) {
+					targetDir = Uri.joinPath(workspaceFolder, 'content', 'statemachines');
+				}
+			}
+			
+		} else {
+			const scriptDirs = config.get<string[]>('scriptDirectories', []);
+			const firstScriptDir = scriptDirs[0];
+			
+			if (firstScriptDir) {
+				if (path.isAbsolute(firstScriptDir)) {
+					targetDir = Uri.file(firstScriptDir);
+				} else if (workspaceFolder) {
+					targetDir = Uri.joinPath(workspaceFolder, firstScriptDir);
+				}
+			}
+		}
+		
+		const defaultUri = targetDir ? Uri.joinPath(targetDir, fileName) : Uri.file(fileName);
+		
+		const saveUri = await window.showSaveDialog({ defaultUri, filters: filters });
+		
+		if (!saveUri) return; // User cancelled
+		
+		// write file to disk
+		await workspace.fs.writeFile(saveUri, Buffer.from(text, 'utf8'));
+		
+		// remove from tracking, close the untitled tab cleanly, and open the saved file
+		templateDocs.delete(editor.document.uri.toString());
+		updateContext(undefined);
+		
+		// revert prevents "Do you want to save?" popup when closing the dirty untitled tab
+		await commands.executeCommand('workbench.action.revertAndCloseActiveEditor');
+		
+		const savedDoc = await workspace.openTextDocument(saveUri);
+		await window.showTextDocument(savedDoc);
+	});
+	
+	context.subscriptions.push(templateCommand, saveTemplateCommand);
 }

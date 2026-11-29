@@ -1,0 +1,138 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<stateMachine>
+	<!--
+	Set initial state.
+	-->
+	<initialState>created</initialState>
+	
+	<!--
+	Initial state after state machine has been created. No enter actions will be executed
+	unless a transition switches into this state explicitly.
+	-->
+	<state id='created'>
+		<!--
+		After creating the state machine, GABehaviorStateMachine sends the 'initGame' event.
+		Here the state machine transitions to the 'startUp' state.
+		-->
+		<transition event='initGame' state='startUp'/>
+	</state>
+	
+	
+	<!--
+	Start up game sequence. Shows Drag[en]gine logo, then starts the main menu. For this to work
+	a main menu behavior is required. You can create one using the File->New templates.
+	-->
+	<state id='startUp'>
+		<!--
+		After all enter actions have been processed the state machine automatically transitions
+		to 'nextState', if it is not empty. Such forward-only states are useful for modifications
+		to alter the sequence without needing to duplicate enter actions without risking bugs.
+		-->
+		<nextState>startUp.appLogo.dragengine</nextState>
+	</state>
+	
+	<!--
+	Displays the Drag[en]gine logo. To show more than one logo add more states similar to this one.
+	-->
+	<state id='startUp.appLogo.dragengine'>
+		<!--
+		Enter actions run upon entering a state. Here the "windowLogo.update" action is used to
+		display the logo. See https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:gabehavior_statemachine#windowlogoupdate
+		for more possibilities. Once finished, "event" is sent to the this state machine only.
+		-->
+		<enterAction name='windowLogo.update'>
+			<parameter name='show'>dragengine</parameter>
+			<parameter name='event'>finished</parameter>
+		</enterAction>
+		
+		<!--
+		Transition to the next state once the logo display is finished. Here the main menu is shown
+		-->
+		<transition event='finished' state='startUp.showMainMenu'/>
+	</state>
+	
+	<!--
+	Start up sequence finished. Show main menu. Fading over black is always nice to make smoother
+	transitions. This can be easily done using the 'fadeOverCanvas.*' actions.
+	-->
+	<state id='startUp.showMainMenu'>
+		<!--
+		Start fading over black with 0.3 seconds fade time.
+		-->
+		<enterAction name='fadeOverCanvas.set'>
+			<parameter name='time.fadeIn'>0.3</parameter>
+			<parameter name='time.stay'>0.05</parameter>
+			<parameter name='time.fadeOut'>0.3</parameter>
+			<parameter name='designerSelector.preset'>black</parameter>
+		</enterAction>
+		
+		<!--
+		Create main menu.
+		-->
+		<enterAction name='mainMenu.update'>
+			<parameter name='create'/>
+		</enterAction>
+		
+		<!--
+		We only need fading in here since the logo sequency fades out to black already.
+		This will also immediately cover the main menu.
+		-->
+		<enterAction name='fadeOverCanvas.update'>
+			<parameter name='set'>shown</parameter>
+			<parameter name='fade'>out</parameter>
+		</enterAction>
+		
+		<!--
+		Reset engine timers is recommended to prevent main menu resource loading
+		to cause high first frame elapsed time.
+		-->
+		<enterAction name='engine.update'>
+			<parameter name='resetTimers'/>
+		</enterAction>
+		
+		<!--
+		Transition to the main menu state.
+		-->
+		<nextState>mainMenu</nextState>
+	</state>
+	
+	
+	<!--
+	Main menu state.
+	-->
+	<state id='mainMenu'>
+		<!--
+		Ensure the game world window is hidden while the main menu is visible.
+		-->
+		<enterAction name='windowGameWorld.set'>
+			<parameter name='visible'>false</parameter>
+		</enterAction>
+		<enterAction name='mainMenu.set'>
+			<parameter name='visible'>true</parameter>
+		</enterAction>
+		
+		<!--
+		Set the input processor to desktop. The player can now interact with the main menu.
+		-->
+		<enterAction name='app.set'>
+			<parameter name='inputProcessor'>desktop</parameter>
+		</enterAction>
+		
+		<!--
+		Handle main menu events, for example button presses.
+		-->
+		<transition event='button.quit' state='mainMenu.quit'/>
+	</state>
+	
+	<!--
+	Main menu quit state. A separate state to allow adding can-quit checks or save game profiles.
+	-->
+	<state id='mainMenu.quit'>
+		<!--
+		Request shutting down game engine.
+		-->
+		<enterAction name='engine.update'>
+			<parameter name='quit'/>
+		</enterAction>
+	</state>
+</stateMachine>
