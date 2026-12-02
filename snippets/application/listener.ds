@@ -150,6 +150,15 @@ class ${1:GAMyGameBehavior} extends DefaultGABehavior
 	func new(String id) super(id)
 		prefix = id.empty() if "${2:myGame}." else id + "${2:myGame}(" + id + ")."
 		listeners = SafeArray.new()
+		
+		loadSettings()
+		initCollisionFilterMap()
+		addCommands()
+		createWindowGameWorld()
+		addBehaviorFactories()
+		addGWBehaviorFactories()
+		
+		addAppBehaviors()
 	end
 	
 	func void cleanUp()
@@ -158,6 +167,8 @@ class ${1:GAMyGameBehavior} extends DefaultGABehavior
 	end
 	
 	func void initGame()
+		addElementClasses()
+		
 		btsms = GAComposeBTSM.new()
 		btsms.addAllAction(prefix, "set", BTSMASet.new(this))
 		btsms.addAllAction(prefix, "update", BTSMAUpdate.new(this))

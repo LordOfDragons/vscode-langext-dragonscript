@@ -174,12 +174,13 @@ class ${1:GAGame} extends DefaultGABehavior
 	func new()
 		prefix = "${2:game}."
 		
+		loadSettings()
 		initCollisionFilterMap()
-		createWindowGameWorld()
 		addCommands()
+		createWindowGameWorld()
 		addBehaviorFactories()
-		addElementClasses()
 		addGWBehaviorFactories()
+		
 		addAppBehaviors()
 	end
 	
@@ -188,6 +189,8 @@ class ${1:GAGame} extends DefaultGABehavior
 	end
 	
 	func void initGame()
+		addElementClasses()
+		
 		btsms = GAComposeBTSM.new()
 		btsms.addAllAction(prefix, "set", BTSMASet.new(this))
 		btsms.addAllAction(prefix, "update", BTSMAUpdate.new(this))
