@@ -7,6 +7,12 @@
 	},
 	{
 		"group": "Basic",
+		"label": "Game Non-Behavior",
+		"description": "Drag[en]gine game application class without behaviors",
+		"templateFile": "game_class_nonbehavior.ds"
+	},
+	{
+		"group": "Basic",
 		"label": "Game Loader",
 		"description": "Drag[en]gine game loader class",
 		"templateFile": "game_loader_class.ds"

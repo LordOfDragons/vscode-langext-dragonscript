@@ -26,7 +26,7 @@ pin Dragengine.Preloading
  * end
  * \endcode
  */
-class ${1:GAGame} extends DefaultGABehavior
+class ${1:GAGame} extends DefaultGABehavior implements BaseGameApp.DefaultBindingUpdater
 	/**
 	 * Game specific collision filter bits.
 	 * 
@@ -192,6 +192,8 @@ class ${1:GAGame} extends DefaultGABehavior
 		prefix = "${2:game}."
 		listeners = SafeArray.new()
 		
+		BaseGameApp.getApp().addDefaultBindingUpdater(this)
+		
 		initCollisionFilterMap()
 		createWindowGameWorld()
 		addCommands()
@@ -267,8 +269,14 @@ class ${1:GAGame} extends DefaultGABehavior
 	 * \ref BaseGameApp#createAndAddElementClasses().
 	 */
 	func void addElementClasses()
-		var ElementClassList classes = BaseGameApp.getApp().getElementClassList()
+		var BaseGameApp app = BaseGameApp.getApp()
+		var ElementClassList classes = app.getElementClassList()
 		// classes.add(MyElementClass.new())
+		
+		// Add XML element classes by recursively scanning directory for *.deeclass files.
+		// These require scripted element classes as parent classes. Using *.deeclass
+		// files you can easily add content with needing to write scripted classes.
+		app.getLoaders().getElementClass().addXmlElementClasses(classes, "/content/models", true)
 	end
 	
 	/**
@@ -287,7 +295,35 @@ class ${1:GAGame} extends DefaultGABehavior
 	 */
 	func void addAppBehaviors()
 		var BaseGameApp app = BaseGameApp.getApp()
-		// app.addBehavior(GAMyOtherBehavior.new())
+		
+		// To use a application state machines, add these behaviors. You can set the state
+		// machine to load before adding the behavior using the configuration value
+		// "appBehavior/stateMachine/path". This can be done with the code below
+		//
+		// app.getConfiguration().setAt("appBehavior/stateMachine/path", "/content/stateMachines/game.desm")
+		//
+		// or by adding this property definition to the configuration file "configuration.dept"
+		//
+		// <string path='appBehavior/stateMachine/path'>/content/stateMachines/game.desm</string>
+		app.addBehavior(GABehaviorStateMachine.new())
+		app.addBehavior(GABehaviorTimers.new())
+		app.addBehavior(GABehaviorFlags.new())
+	end
+	
+	
+	/**
+	 * Update default bindings helper. This is called by \ref BaseGameApp#defaultBindings()
+	 * allowing application behaviors to add their own default bindings. Default bindings are
+	 * used whenever an input device is attached and during loading user defined bindings.
+	 */
+	func void updateDefaultBindings(DefaultBindingHelper helper)
+		// Assign the escape keyboard key to the game menu command. For this use an
+		// InputEventKey constant and the name of the command.
+		// 
+		// As a little side note. The super class assigns two keys to the quit game
+		// command: Escape and Q. Hence by assigning Escape to our show game menu
+		// command the Q key will still immediately quit the game
+		helper.keyboardBindKeyCode(InputEventKey.f1, "action1")
 	end
 	
 	
