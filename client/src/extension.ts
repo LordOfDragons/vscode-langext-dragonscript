@@ -512,7 +512,7 @@ function registerTemplates(context: ExtensionContext) {
 		if (templateEntry?.fileName) {
 			if (workspaceFolder) {
 				if (templateEntry.fileName.endsWith('.desm')) {
-					targetDir = Uri.joinPath(workspaceFolder, 'content', 'statemachines');
+					targetDir = Uri.joinPath(workspaceFolder, 'content', 'stateMachines');
 				}
 			}
 			

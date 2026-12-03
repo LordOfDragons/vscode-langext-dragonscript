@@ -125,7 +125,7 @@
 			-->
 			<!--
 			<action name='stateMachine(gameMode).set'>
-				<parameter name='stateMachine'>/content/statemachines/gamemodes/singlePlayer.desm</parameter>
+				<parameter name='stateMachine'>/content/stateMachines/gameModes/singlePlayer.desm</parameter>
 			</action>
 			-->
 			

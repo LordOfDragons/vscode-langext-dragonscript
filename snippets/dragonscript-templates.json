@@ -103,7 +103,7 @@
 		"group": "State Machine",
 		"label": "Game",
 		"description": "Drag[en]gine state machine for basic game application logic",
-		"templateFile": "statemachine/game.desm",
+		"templateFile": "state_machine/game.desm",
 		"fileName": "game.desm",
 		"language": "xml"
 	},
@@ -111,7 +111,7 @@
 		"group": "State Machine",
 		"label": "Single Player",
 		"description": "Drag[en]gine state machine for single player game logic",
-		"templateFile": "statemachine/singlePlayer.desm",
+		"templateFile": "state_machine/singlePlayer.desm",
 		"fileName": "singlePlayer.desm",
 		"language": "xml"
 	}
