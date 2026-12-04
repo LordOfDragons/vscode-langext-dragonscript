@@ -1,0 +1,170 @@
+<?xml version='1.0' encoding='ISO-8859-1'?>
+<elementClass name='${1:MySimpleElement}' class='GenericBehaviorElement'>
+	<!--
+	Element class with same behaviors as SimpleElement.
+	-->
+	
+	<!--
+	If you want to use one or more state machines for your element class, add ECBehaviorStateMachine
+	behaviors. All behaviors added afterwards make themselves available to the state machines.
+	
+	The ECBehaviorTimers adds support for timers to be used in all state machines.
+	The ECBehaviorFlags adds support for flags to be used in all state machines.
+	
+	See https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:behavior_statemachine
+	See https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:behavior_timers
+	See https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:behavior_flags
+	
+	<behavior type='ECBehaviorStateMachine'>
+		<string name='.path'>stateMachine.desm</string>
+	</behavior>
+	<behavior type='ECBehaviorFlags'/>
+	<behavior type='ECBehaviorTimers'/>
+	-->
+	
+	<!--
+	Add component. This is the visual representation of the element. A component requires at
+	least a model and either a skin or texture replacements. A rig is required for animations
+	and bone based collision detection (if a matching collider is used). Furthermore support
+	resources can be assigned like occlusion mesh and more.
+	
+	See https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:behavior_component
+	
+	Properties can be set either inside the behavior tags or outside. Using inside behavior
+	tags is simpler since you do not have to remember the behavior element property prefix.
+	
+	When used inside a behavior tag the property name either has to be a behavior creation
+	parameter or it has to start with a dot '.', in which case the property name is constructed
+	from the behavior element property prefix with the name appended. For example '.model' becomes
+	'component.model' or 'component(id).model', if the behavior has the 'id' attribute set.
+	
+	If used outside the behavior tag the property name has to be the full name as used by
+	mappers in the world editor, hence 'component.model' or 'component(id).model'.
+	
+	Filenames can be either absolute path or relative to the element class location.
+	-->
+	<behavior type='ECBehaviorComponent'>
+		<string name='.model'>myElement.demodel</string>
+		<string name='.rig'>myElement.derig</string>
+		<string name='.skin'>myElement.deskin</string>
+		
+		<!--
+		Instead of, or in addition to, a skin resource, textures can be set or replaced
+		individually using texture replacements. All parameters in the replacements are optional.
+		Hence you can only replace skins of textures or their tint or transform.
+		If a replacement does not match any texture in the component, it will be ignored.
+		-->
+		<map name='.textureReplacements'>
+			<map key='texture1'>
+				<!--
+				Replace skin. Uses the first texture defined in the skin.
+				-->
+				<string key='skin'>/shareddata/materials/testMap.deskin</string>
+				
+				<!--
+				Colorize texture. To have an effect, the texture needs to use renderable 'tint'.
+				-->
+				<color key='tint' r='1' g='1' b='1'/>
+				
+				<!--
+				Set texture coordinate transformation.
+				-->
+				<map key='transform'>
+					<!--
+					Set texture coordinate scaling. Scaling applies from the top-left corner of the texture.
+					-->
+					<vector2 key='scale' x='1' y='1'/>
+					
+					<!--
+					Set texture coordinate translation.
+					-->
+					<vector2 key='translate' x='0' y='0'/>
+					
+					<!--
+					Set texture coordinate rotation in degrees. Rotates around the top-left corner of the texture.
+					-->
+					<float key='rotate' value='0'/>
+				</map>
+			</map>
+		</map>
+	</behavior>
+	
+	<!--
+	Add collider behavior. Colliders enable static, kinematic or dynamic collision response
+	for elements. By default static collision response is used. The order of adding the component
+	and collider behavior influences the type of collider created.
+	
+	If the collider is added first and then the component, a volume collider is created.
+	This requires the shape to be defined for the collider.
+	
+	If the collider is added after the component, a component collider is created. If the component
+	rig resource has bones with shapes, the collider supports per-bone collision shapes. If the
+	bone rig resource has no shapes the collider uses the rig shapes as single collision shape.
+	
+	If you want to animate a component but without collision shapes per bone you can either add
+	the collider first or create a rig containing only rig shapes (all bones have no shapes).
+	
+	See https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:behavior_collider
+	-->
+	<behavior type='ECBehaviorCollider'>
+		<!--
+		When used as collider volume, define the shape here or let the mapper assign it
+		
+		<string name='.shape'>box:position,0,0.5,0:extends,2,1,0.5</string>
+		-->
+		
+		<!--
+		Set collision response. If possible use 'static' collision response (the default value).
+		If the element is animated or moves and can collide with other objects, use 'kinematic'.
+		
+		<string name='.physicsType'>kinematic</string>
+		-->
+		
+		<!--
+		Set collision filter. Filter bits are defined using a list of names mapped to collision
+		filter bit indices using BaseGameApp.getCollisionFilterMap(). Format can be
+		"category:filter" or "category" where category and filter can be "bit1 bit2 ? bitN" with
+		bit names looked up using the collision filter map. If only category is used filter is the same.
+		
+		See https://developer.dragondreams.ch/wiki/doku.php/gamedev:collisionfiltering
+		
+		<string name='.collisionFilter'>geometry:dynamic actor actorAI particle trigger</string>
+		-->
+	</behavior>
+	
+	<!--
+	Add navigation space (ECBehaviorNavigationSpace) or navigation blocker (ECBehaviorNavigationBlocker).
+	Navigation space is similar to navigation blocker but allows to also define a navigation space
+	to add to the game world after optionally blocking out lower level spaces.
+	
+	See https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:bahavior_navigationspace
+	See https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:behavior_navigationblocker
+	-->
+	<behavior type='ECBehaviorNavigationBlocker'>
+		<!--
+		Define the shape of the navigation blocker. For navigation space the name is '.blockerShape'.
+		-->
+		<string name='.shape'>box:position,0,0.3,-0.05:extends,0.8,0.5,0.5</string>
+		
+		<!--
+		When using a navigation space define the file to load.
+		
+		<string name='.path'>room.denavspace</string>
+		-->
+		
+		<!--
+		Set the navigation layer. All layers are merged into one large navigation space. Blockers
+		carve out from all spaces with a layer number equal to or smaller than the blocker priority.
+		Furthermore navigators pick the space with the highest layer number as target. It is thus
+		recommended to use higher numbers for smaller spaces, like 0 for outdoor, 100 for indoor
+		and so forth. Leave some gaps between layers for refinements.
+		-->
+		<integer name='.layer'>0</integer>
+	</behavior>
+	
+	<!--
+	If the element is allowed to be attached to a kinematic element, set the collision response
+	to kinematic and add a ECBehaviorAttachToParent behavior.
+	-->
+	<behavior type='ECBehaviorAttachToParent'/>
+</elementClass>

@@ -54,6 +54,36 @@
 	
 	
 	{
+		"group": "Element Class",
+		"label": "Simple",
+		"description": "Drag[en]gine element class for simple elements",
+		"templateFile": "element_class/simple_element.deeclass",
+		"language": "xml"
+	},
+	{
+		"group": "Element Class",
+		"label": "Physics",
+		"description": "Drag[en]gine element class for physics elements",
+		"templateFile": "element_class/physics_element.deeclass",
+		"language": "xml"
+	},
+	{
+		"group": "Element Class",
+		"label": "Player",
+		"description": "Drag[en]gine element class for player elements",
+		"templateFile": "element_class/player.deeclass",
+		"language": "xml"
+	},
+	{
+		"group": "Element Class",
+		"label": "VR Player",
+		"description": "Drag[en]gine element class for VR player elements",
+		"templateFile": "element_class/player_vr.deeclass",
+		"language": "xml"
+	},
+	
+	
+	{
 		"group": "Game World Behavior",
 		"label": "Basic",
 		"description": "Drag[en]gine game world behavior",
@@ -100,19 +130,26 @@
 	
 	
 	{
-		"group": "State Machine",
+		"group": "Application State Machine",
 		"label": "Game",
 		"description": "Drag[en]gine state machine for basic game application logic",
-		"templateFile": "state_machine/game.desm",
-		"fileName": "game.desm",
+		"templateFile": "state_machine/application/game.desm",
 		"language": "xml"
 	},
 	{
-		"group": "State Machine",
+		"group": "Application State Machine",
 		"label": "Single Player",
 		"description": "Drag[en]gine state machine for single player game logic",
-		"templateFile": "state_machine/singlePlayer.desm",
-		"fileName": "singlePlayer.desm",
+		"templateFile": "state_machine/application/singlePlayer.desm",
+		"language": "xml"
+	},
+	
+	
+	{
+		"group": "Element State Machine",
+		"label": "Player",
+		"description": "Drag[en]gine state machine for player element logic",
+		"templateFile": "state_machine/element/player.desm",
 		"language": "xml"
 	}
 ]

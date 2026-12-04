@@ -1,0 +1,256 @@
+<?xml version='1.0' encoding='ISO-8859-1'?>
+<elementClass name='${1:MyPlayerVRElement}' class='VRActor'>
+	<!--
+	Element class based on VRActor. The VRActor base class adds many behaviors typically used for
+	VR actors in general. Creating a player or npc class requires adjusting the required properties
+	as well as adding game specific behaviors if required. VRActor adds the following behaviors:
+	
+	<behavior type='ECBehaviorBehaviorTree'/>
+	<behavior type='ECBehaviorStateMachine'>
+		<string name='.path'>/shareddata/stateMachines/actorAction/firstPersonVR.desm</string>
+	</behavior>
+	<behavior type='ECBehaviorInteractionElement'/>
+	<behavior type='ECBehaviorComponent'>
+		<boolean name='.renderEnvMap'>false</boolean>
+		<boolean name='.affectsAudio'>false</boolean>
+		<string name='.hintMovement'>dynamic</string>
+	</behavior>
+	<behavior type='ECBehaviorCollider'/>
+	<behavior type='ECBehaviorColliderAI'/>
+	<behavior type='ECBehaviorParameterTable'/>
+	<behavior type='ECBehaviorProjectToGround'/>
+	<behavior type='ECBehaviorLocomotion'/>
+	<behavior type='ECBehaviorActorAnimated'/>
+	<behavior type='ECBehaviorConversationActor'/>
+	<behavior type='ECBCTRRBindings'/>
+	<behavior type='ECBehaviorNavigator'/>
+	<behavior type='ECBehaviorFootSteps'/>
+	<behavior type='ECBehaviorRideOn'/>
+	<behavior type='ECBehaviorActorMover'/>
+	<behavior type='ECBehaviorAlignActor'/>
+	<behavior type='ECBehaviorAvoidedByActor'/>
+	<behavior type='ECBehaviorAvoidCollision'/>
+	<behavior type='ECBehaviorPlayerInputLook'/>
+	<behavior type='ECBehaviorPlayerInputTurn'/>
+	<behavior type='ECBehaviorPlayerInputCrouch'/>
+	<behavior type='ECBehaviorPlayerInputMove'/>
+	<behavior type='ECBehaviorPlayerControllable'/>
+	<behavior type='ECBehaviorActorAIAction'>
+		<string name='.action'>BAAStateMachine</string>
+	</behavior>
+	
+	// The alias mappings are required to make actions/conditions visible to VR Hand
+	// specific state machines as "#thisHand" and "#otherHand" identifier in addition to their
+	// real identifiers. See "data/stateMachines/actorAction/vrhand.desm" for information
+	
+	<behavior type='ECBehaviorStateMachine' id='vrHandRight'>
+		<string name='.path'>/shareddata/stateMachines/actorAction/vrhand.desm</string>
+	</behavior>
+	<behavior type='ECBehaviorStateMachine' id='vrHandLeft'>
+		<string name='.path'>/shareddata/stateMachines/actorAction/vrhand.desm</string>
+	</behavior>
+	<behavior type='ECBehaviorVRPlayspace'/>
+	<behavior type='ECBehaviorVRHMD'/>
+	<behavior type='ECBehaviorVRBody'/>
+	<behavior type='ECBehaviorVRHand' id='right'>
+		<map name='.btsmAlias'>
+			<string key='vrHandRight'>vrHand(#thisHand).</string>
+			<string key='vrHandLeft'>vrHand(#otherHand).</string>
+		</map>
+	</behavior>
+	<behavior type='ECBehaviorVRHand' id='left'>
+		<map name='.btsmAlias'>
+			<string key='vrHandLeft'>vrHand(#thisHand).</string>
+			<string key='vrHandRight'>vrHand(#otherHand).</string>
+		</map>
+	</behavior>
+	<behavior type='ECBehaviorVRHandPointAt' id='right'>
+		<vector name='.origin' x='0' y='0.07' z='0.07'/>
+		<map name='.btsmAlias'>
+			<string key='vrHandRight'>vrHandPointAt(#thisHand).</string>
+			<string key='vrHandLeft'>vrHandPointAt(#otherHand).</string>
+		</map>
+	</behavior>
+	<behavior type='ECBehaviorVRHandPointAt' id='left'>
+		<vector name='.origin' x='0' y='0.07' z='0.07'/>
+		<map name='.btsmAlias'>
+			<string key='vrHandLeft'>vrHandPointAt(#thisHand).</string>
+			<string key='vrHandRight'>vrHandPointAt(#otherHand).</string>
+		</map>
+	</behavior>
+	<behavior type='ECBehaviorVRHandLaserPointer' id='right'>
+		<map name='.btsmAlias'>
+			<string key='vrHandRight'>vrHandLaserPointer(#thisHand).</string>
+			<string key='vrHandLeft'>vrHandLaserPointer(#otherHand).</string>
+		</map>
+	</behavior>
+	<behavior type='ECBehaviorVRHandLaserPointer' id='left'>
+		<map name='.btsmAlias'>
+			<string key='vrHandLeft'>vrHandLaserPointer(#thisHand).</string>
+			<string key='vrHandRight'>vrHandLaserPointer(#otherHand).</string>
+		</map>
+	</behavior>
+	<behavior type='ECBehaviorGrabber' id='vrHandRight'>
+		<string name='.shape'>sphere:radius,0.05</string>
+		<vector name='.position' x='-0.02' y='-0.058' z='-0.076'/>
+		<map name='.btsmAlias'>
+			<string key='vrHandRight'>grabber(#thisHand).</string>
+			<string key='vrHandLeft'>grabber(#otherHand).</string>
+		</map>
+	</behavior>
+	<behavior type='ECBehaviorGrabber' id='vrHandLeft'>
+		<string name='.shape'>sphere:radius,0.05</string>
+		<vector name='.position' x='-0.02' y='-0.058' z='-0.076'/>
+		<map name='.btsmAlias'>
+			<string key='vrHandLeft'>grabber(#thisHand).</string>
+			<string key='vrHandRight'>grabber(#otherHand).</string>
+		</map>
+	</behavior>
+	<behavior type='ECBehaviorAttachSlot' id='vrHandRight'>
+		<vector name='.position' x='0' y='-0.058' z='-0.078'/>
+		<map name='.btsmAlias'>
+			<string key='vrHandRight'>attachSlot(#thisHand).</string>
+			<string key='vrHandLeft'>attachSlot(#otherHand).</string>
+		</map>
+	</behavior>
+	<behavior type='ECBehaviorAttachSlot' id='vrHandLeft'>
+		<vector name='.position' x='0' y='-0.058' z='-0.078'/>
+		<map name='.btsmAlias'>
+			<string key='vrHandLeft'>attachSlot(#thisHand).</string>
+			<string key='vrHandRight'>attachSlot(#otherHand).</string>
+		</map>
+	</behavior>
+	<behavior type='ECBehaviorVRHandPose' id='vrHandRight'>
+		<map name='.btsmAlias'>
+			<string key='vrHandRight'>vrHandPose(#thisHand).</string>
+			<string key='vrHandLeft'>vrHandPose(#otherHand).</string>
+		</map>
+	</behavior>
+	<behavior type='ECBehaviorVRHandPose' id='vrHandLeft'>
+		<map name='.btsmAlias'>
+			<string key='vrHandLeft'>vrHandPose(#thisHand).</string>
+			<string key='vrHandRight'>vrHandPose(#otherHand).</string>
+		</map>
+	</behavior>
+	<behavior type='ECBehaviorActorAnimated' id='vrHandRight'>
+		<map name='controllerMapping'>
+			<string key='idle'>elapsedTime</string>
+			<string key='interaction'>elapsedTime</string>
+		</map>
+		<map name='.btsmAlias'>
+			<string key='vrHandRight'>vrHandPose(#thisHand).</string>
+			<string key='vrHandLeft'>vrHandPose(#otherHand).</string>
+		</map>
+	</behavior>
+	<behavior type='ECBehaviorActorAnimated' id='vrHandLeft'>
+		<map name='controllerMapping'>
+			<string key='idle'>elapsedTime</string>
+			<string key='interaction'>elapsedTime</string>
+		</map>
+		<map name='.btsmAlias'>
+			<string key='vrHandLeft'>vrHandPose(#thisHand).</string>
+			<string key='vrHandRight'>vrHandPose(#otherHand).</string>
+		</map>
+	</behavior>
+	<behavior type='ECBehaviorVRHandAction' id='right'>
+		<string name='.action'>BAAVRHandStateMachine</string>
+		<map name='.btsmAlias'>
+			<string key='vrHandRight'>vrHandAction(#thisHand).</string>
+			<string key='vrHandLeft'>vrHandAction(#otherHand).</string>
+		</map>
+	</behavior>
+	<behavior type='ECBehaviorVRHandAction' id='left'>
+		<string name='.action'>BAAVRHandStateMachine</string>
+		<map name='.btsmAlias'>
+			<string key='vrHandLeft'>vrHandAction(#thisHand).</string>
+			<string key='vrHandRight'>vrHandAction(#otherHand).</string>
+		</map>
+	</behavior>
+	-->
+	
+	<!--
+	Configure ECBehaviorComponent. This is the visual representation of the element. A component requires
+	at least a model, a rig and either a skin or texture replacements.
+	
+	See https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:behavior_component
+	
+	Filenames can be either absolute path or relative to the element class location.
+	-->
+	<string name='component.model'>player.demodel</string>
+	<string name='component.skin'>player.deskin</string>
+	<string name='component.rig'>player.derig</string>
+	
+	<!--
+	Instead of, or in addition to, a skin resource, textures can be set or replaced
+	individually using texture replacements. All parameters in the replacements are optional.
+	Hence you can only replace skins of textures or their tint or transform.
+	If a replacement does not match any texture in the component, it will be ignored.
+	-->
+	<map name='component.textureReplacements'>
+		<map key='texture1'>
+			<!--
+			Replace skin. Uses the first texture defined in the skin.
+			-->
+			<string key='skin'>/shareddata/materials/testMap.deskin</string>
+			
+			<!--
+			Colorize texture. To have an effect, the texture needs to use renderable 'tint'.
+			-->
+			<color key='tint' r='1' g='1' b='1'/>
+			
+			<!--
+			Set texture coordinate transformation.
+			-->
+			<map key='transform'>
+				<!--
+				Set texture coordinate scaling. Scaling applies from the top-left corner of the texture.
+				-->
+				<vector2 key='scale' x='1' y='1'/>
+				
+				<!--
+				Set texture coordinate translation.
+				-->
+				<vector2 key='translate' x='0' y='0'/>
+				
+				<!--
+				Set texture coordinate rotation in degrees. Rotates around the top-left corner of the texture.
+				-->
+				<float key='rotate' value='0'/>
+			</map>
+		</map>
+	</map>
+	
+	<!--
+	Configure ECBehaviorPlayerInputMove. Typically this requires adjusting movement speeds.
+	
+	See https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:behavior_playerinputmove
+	-->
+	<float name='playerInputMove.speedWalk'>2.5</float>
+	<float name='playerInputMove.speedRun'>5</float>
+	<float name='actorMover.speed'>5</float>
+	
+	<!--
+	Configure ECBehaviorActorAnimated. Defines the named animators the behavior can switch between.
+	You can switch to any kind of animator in code but for state machines and behavior trees
+	using named animators is recommended, especially since this allows sub classes to override them.
+	
+	See https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:behavior_actoranimated
+	-->
+	<map name='actorAnimated(vrHandRight).animators'>
+		<string key='default'>animators/default.deanimator</string>
+		<string key='openDoor'>animators/openDoor.deanimator</string>
+		<string key='useItem'>animators/useItem.deanimator</string>
+	</map>
+	
+	<!--
+	Configure ECBehaviorStateMachine and ECBehaviorBehaviorTree. This defines what state machine
+	and behavior tree the actor is using. The behavior tree is used for the actor logic if the
+	player is not controlling the actor. The state machine is used for handling all short term
+	actions the actor can perform, no matter if player controlled or not.
+	
+	See https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:behavior_statemachine
+	and https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:behavior_behaviortree
+	-->
+	<string name='stateMachine.path'>player.desm</string>
+	<string name='behaviorTree.path'>player.debt</string>
+</elementClass>

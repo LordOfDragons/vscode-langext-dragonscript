@@ -1,0 +1,142 @@
+<?xml version='1.0' encoding='ISO-8859-1'?>
+<elementClass name='${1:MyPhysicsElement}' class='GenericBehaviorElement'>
+	<!--
+	Element class with same behaviors as PhysicsElement.
+	-->
+	
+	<!--
+	If you want to use one or more state machines for your element class, add ECBehaviorStateMachine
+	behaviors. All behaviors added afterwards make themselves available to the state machines.
+	
+	The ECBehaviorTimers adds support for timers to be used in all state machines.
+	The ECBehaviorFlags adds support for flags to be used in all state machines.
+	
+	See https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:behavior_statemachine
+	See https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:behavior_timers
+	See https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:behavior_flags
+	
+	<behavior type='ECBehaviorStateMachine'>
+		<string name='.path'>stateMachine.desm</string>
+	</behavior>
+	<behavior type='ECBehaviorFlags'/>
+	<behavior type='ECBehaviorTimers'/>
+	-->
+	
+	<!--
+	Add component. This is the visual representation of the element and defines the rig required
+	for physics simulation. The component requires at least a model, a rig and either a skin or
+	texture replacements.
+	
+	See https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:behavior_component
+	
+	Properties can be set either inside the behavior tags or outside. Using inside behavior
+	tags is simpler since you do not have to remember the behavior element property prefix.
+	
+	When used inside a behavior tag the property name either has to be a behavior creation
+	parameter or it has to start with a dot '.', in which case the property name is constructed
+	from the behavior element property prefix with the name appended. For example '.model' becomes
+	'component.model' or 'component(id).model', if the behavior has the 'id' attribute set.
+	
+	If used outside the behavior tag the property name has to be the full name as used by
+	mappers in the world editor, hence 'component.model' or 'component(id).model'.
+	
+	Filenames can be either absolute path or relative to the element class location.
+	
+	For physics simulation the rig resource requires per-bone collision shapes (for ragdoll physics)
+	or rig shapes (for rigid body physics). For bones make sure they are set to "dynamic".
+	-->
+	<behavior type='ECBehaviorComponent'>
+		<string name='.model'>myElement.demodel</string>
+		<string name='.rig'>myElement.derig</string>
+		<string name='.skin'>myElement.deskin</string>
+		
+		<!--
+		Instead of, or in addition to, a skin resource, textures can be set or replaced
+		individually using texture replacements. All parameters in the replacements are optional.
+		Hence you can only replace skins of textures or their tint or transform.
+		If a replacement does not match any texture in the component, it will be ignored.
+		-->
+		<map name='.textureReplacements'>
+			<map key='texture1'>
+				<!--
+				Replace skin. Uses the first texture defined in the skin.
+				-->
+				<string key='skin'>/shareddata/materials/testMap.deskin</string>
+				
+				<!--
+				Colorize texture. To have an effect, the texture needs to use renderable 'tint'.
+				-->
+				<color key='tint' r='1' g='1' b='1'/>
+				
+				<!--
+				Set texture coordinate transformation.
+				-->
+				<map key='transform'>
+					<!--
+					Set texture coordinate scaling. Scaling applies from the top-left corner of the texture.
+					-->
+					<vector2 key='scale' x='1' y='1'/>
+					
+					<!--
+					Set texture coordinate translation.
+					-->
+					<vector2 key='translate' x='0' y='0'/>
+					
+					<!--
+					Set texture coordinate rotation in degrees. Rotates around the top-left corner of the texture.
+					-->
+					<float key='rotate' value='0'/>
+				</map>
+			</map>
+		</map>
+	</behavior>
+	
+	<!--
+	Add collider behavior. Enables dynamic collision response for elements. The order of adding
+	the component and collider behavior influences the type of collider created.
+	
+	If the collider is added first and then the component, a volume collider is created.
+	This requires the shape to be defined for the collider.
+	
+	If the collider is added after the component, a component collider is created. If the component
+	rig resource has bones with shapes, the collider supports per-bone collision shapes. If the
+	bone rig resource has no shapes the collider uses the rig shapes as single collision shape.
+	
+	See https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:behavior_collider
+	-->
+	<behavior type='ECBehaviorCollider'>
+		<!--
+		When used as collider volume, define the shape here or let the mapper assign it
+		
+		<string name='.shape'>box:position,0,0.5,0:extends,2,1,0.5</string>
+		-->
+		
+		<!--
+		Set dynamic collision response.
+		-->
+		<string name='.physicsType'>dynamic</string>
+		
+		<!--
+		Set weight (mass) of the entire collider in kg. If bones are used the total mass is
+		distributed among the bones relative to their individual masses.
+		-->
+		<float name='.weight'>1.5</float>
+		
+		<!--
+		Set collision filter. Filter bits are defined using a list of names mapped to collision
+		filter bit indices using BaseGameApp.getCollisionFilterMap(). Format can be
+		"category:filter" or "category" where category and filter can be "bit1 bit2 ? bitN" with
+		bit names looked up using the collision filter map. If only category is used filter is the same.
+		
+		See https://developer.dragondreams.ch/wiki/doku.php/gamedev:collisionfiltering
+		
+		<string name='.collisionFilter'>geometry:dynamic actor actorAI particle trigger</string>
+		-->
+	</behavior>
+	
+	<!--
+	If the element is allowed to be attached to a kinematic or physics element,
+	add a ECBehaviorAttachToParent behavior.
+	-->
+	<behavior type='ECBehaviorAttachToParent'/>
+</elementClass>

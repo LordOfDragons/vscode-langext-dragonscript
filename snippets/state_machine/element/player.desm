@@ -1,0 +1,181 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<stateMachine>
+	<!--
+	Import the first person actor action state machine provided by the game engine.
+	This state machine provides similar implementation as BAAFirstPerson.
+	
+	Defining states here replace states inherited from the base state machine.
+	
+	The initial state is "created". Upon receiving "activate" or "activateWhileLoading"
+	transitions to "ground" state. This state contains various transitions for events
+	which apply actions but otherwise stay in the "ground" state.
+	
+	
+	These are states defined in the base state machine which you can extend (example "ground" below):
+	- ground
+	  Actor is standing on ground. This is the main state which processes player input by updating respective player input behaviors.
+	  If the actor is no longer touching the ground, switches to state 'falling' (ECBehaviorProjectToGround).
+	  If actor is being moved by behavior (ECBehaviorActorMover), switches to state 'actorMover'.
+	  These checks are done as part of transitions and enter actions. Enter actions can not be overwritten.
+	  If you want to handle falling and actor moving differently import 'shared.state.ground.player' instead and
+	  import 'shared.state.ground.player.falling' and 'shared.state.ground.player.actorMover' if needed.
+	
+	- falling
+	  Actor is falling. Same as "ground" state but actor can not move out of free will. In particular this means the
+	  inputs are still applied to the player input behaviors but the processing of the input behaviors is different.
+	
+	- actorMover
+	  Actor is moved by ECBehaviorActorMover. Similar to "ground" state but certain player
+	  inputs are disregarded and actor moving is handled differently.
+	
+	
+	These are states defined in the base state machine intended for importing:
+	- shared.init.inputLocomotion
+	  Common player input and locomotion set up for human actors.
+	  
+	- shared.init.inputLocomotion.player
+	  Modify player input and locomotion if actor is player controlled.
+	  Apply this after "shared.init.inputLocomotion".
+	
+	- shared.player.movement.move
+	  Handle player movement inputs.
+	
+	- shared.player.movement.look
+	  Handle player looking inputs.
+	
+	- shared.player.movement
+	  Handle BAAMovement interface. Composes of these states:
+	  shared.player.movement.move, shared.player.movement.look, shared.player.movement.run, shared.player.movement.crouch
+	
+	- shared.update.player.locomotion
+	  Update locomotion with player input look, crouch and move during player thinking.
+	
+	- shared.think.ground
+	  Base thinking for ground movemement.
+	
+	- shared.think.falling
+	  Base thinking for falling movemement.
+	
+	- shared.state.ground
+	  Basic state content for actors. Import this into your custom states to get basic actor
+	  handling for both stationary and moving actors. This does not include player handling.
+	  Defines these transitions: think, postThink, cancel and collisionResponse
+	
+	- shared.state.ground.player
+	  Basic state content for player controlled actors. Applies player input like looking around and moving the actor.
+	  Defines these transitions: think, playerThink, postThink, cancel, collisionResponse, playerTakesControl and playerReleasesControl.
+	
+	- shared.state.ground.player.falling
+	  Handles actor not touching the ground anymore (ECBehaviorProjectToGround).
+	  If the actor is no longer touching the ground, switches to state 'falling'. This check is done using enter action and transition.
+	
+	- shared.state.ground.player.actorMover
+	  Handles actor being moved by behavior (ECBehaviorActorMover). If actor is being moved by behavior
+	  (ECBehaviorActorMover), switches to state 'actorMover'. This check is done using enter action and transition.
+	
+	- shared.state.falling
+	  Basic state content for falling actors. Import this into your custom states to get basic actor handling for falling actors.
+	  This does not include player handling. Defines these transitions: think, postThink, cancel and collisionResponse
+	  This state includes "shared.state.ground" and "shared.player.movement".
+	
+	- shared.state.falling.player
+	  Basic state content for falling player controlled actors. Applies player input like looking around without moving the actor.
+	  Defines these transitions: think, playerThink, postThink, cancel, collisionResponse, playerTakesControl and playerReleasesControl.
+	  This state includes "shared.state.falling" and "shared.player.movement".
+	
+	- shared.player.movement.run
+	  Handle player run input.
+	
+	- shared.player.movement.crouch
+	  Handle player crouch input.
+	
+	- shared.update.locomotion
+	  Update locomotion during thinking.
+	
+	- shared.update.collider.ground
+	  Update AI collider during thinking while on ground.
+	
+	- shared.update.collider.falling.turn
+	  Update AI collider during thinking while falling supporting turning mid air.
+	
+	- shared.update.collider.falling
+	  Update AI collider during thinking while falling without turning mid-air.
+	
+	- shared.update.animators
+	  Update animators during thinking.
+	
+	- shared.postUpdate
+	  Post update.
+	
+	- shared.collision.sliding
+	  Apply sliding collision response.
+	
+	- shared.collision.stop
+	  Apply stop collision response. Stops collider moving.
+	
+	- shared.collision.landing
+	  Apply landing collision response.
+	
+	- shared.collision.ground
+	  Falling collision. Applies sliding collision response.
+	
+	- shared.aiFinished
+	  Notify AI instance assigned to actor about action finished successfully.
+	  Notification is only send if element is not player controlled.
+	
+	- shared.aiFailed
+	  Notify AI instance assigned to actor about action failed.
+	  Notification is only send if element is not player controlled.
+	
+	
+	There are different base state machines to import. You can examine them here:
+	https://github.com/LordOfDragons/dragengine/tree/master/src/modules/scripting/dragonscript/data/stateMachines/actorAction
+	-->
+	<import>/shareddata/stateMachines/actorAction/firstPerson.desm</import>
+	
+	
+	<!--
+	Actor is standing on ground. This is the main state which processes player input by
+	updating respective player input behaviors.
+	
+	If the actor is no longer touching the ground, switches to state 'falling' (ECBehaviorProjectToGround).
+	
+	If actor is being moved by behavior (ECBehaviorActorMover), switches to state 'actorMover'.
+	
+	These checks are done as part of transitions and enter actions. Enter actions can not be
+	overwritten. If you want to handle falling and actor moving differently import
+	'shared.state.ground.player' instead and import 'shared.state.ground.player.falling'
+	and 'shared.state.ground.player.actorMover' if needed.
+	-->
+	<state id='ground'>
+		<!--
+		Add transitions here. They are replacing transitions imported later.
+		
+		Some examples from https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:behavior_statemachine.
+		Other behaviors can send events too. See their documentation for details.
+		
+		Element entered game world.
+		<transition event='enteredGameWorld'>
+		</transition>
+		
+		Element left game world. Does nothing.
+		<transition event='leftGameWorld'>
+		</transition>
+		
+		First frame update after element entered game world. Does nothing.
+		<transition event='enterFrame'>
+		</transition>
+		-->
+		
+		
+		<!--
+		Import the ground state content from the base state machine and insert it here.
+		-->
+		<import>ground</import>
+		
+		
+		<!--
+		Add enter and exit actions here. They are executed after imported actions.
+		-->
+	</state>
+</stateMachine>

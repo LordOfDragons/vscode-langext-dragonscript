@@ -486,22 +486,28 @@ function registerTemplates(context: ExtensionContext) {
 		const text = editor.document.getText();
 		const templateEntry = templateDocs.get(editor.document.uri.toString());
 		
-		let fileName: string | undefined = templateEntry?.fileName;
+		let fileName = templateEntry?.templateFile.split('/').pop() || 'NewFile.ds';
 		let filters: { [name: string]: string[] } = {'All Files': ['*']};
+		let extension = fileName?.split('.').pop() || 'ds';
 		
-		if (fileName) {
-			if (fileName.endsWith('.desm')) {
-				filters['Drag[en]gine State Machine'] = ['desm'];
-			} else {
-				filters['Drag[en]gine Resource'] = [fileName.split('.').pop() || 'ds'];
-			}
+		if (extension == 'desm') {
+			filters['Drag[en]gine State Machine'] = ['desm'];
 			
-		} else {
+		} else if(extension == 'deeclass') {
+			const match = text.match(/^<elementClass\s+name='([A-Za-z_][A-Za-z0-9_]*)'/m);
+			fileName = match ? `${match[1]}.deeclass` : 'NewElementClass.deeclass';
+			
+			filters['Drag[en]gine Element Class'] = ['deeclass'];
+			
+		} else if(extension == 'ds') {
 			// match DragonScript class or interface declaration at the start of a line
 			const match = text.match(/^(?:class|interface)\s+([A-Za-z_][A-Za-z0-9_]*)/m);
 			fileName = match ? `${match[1]}.ds` : 'NewClass.ds';
 			
 			filters['DragonScript'] = ['ds'];
+			
+		} else {
+			filters['Drag[en]gine Resource'] = [extension];
 		}
 		
 		const workspaceFolder = workspace.workspaceFolders?.[0]?.uri;
@@ -509,11 +515,14 @@ function registerTemplates(context: ExtensionContext) {
 		
 		const config = workspace.getConfiguration('dragonscriptLanguage', workspaceFolder);
 		
-		if (templateEntry?.fileName) {
+		if (extension == 'desm') {
 			if (workspaceFolder) {
-				if (templateEntry.fileName.endsWith('.desm')) {
-					targetDir = Uri.joinPath(workspaceFolder, 'content', 'stateMachines');
-				}
+				targetDir = Uri.joinPath(workspaceFolder, 'content', 'stateMachines');
+			}
+			
+		} else if (extension == 'deeclass') {
+			if (workspaceFolder) {
+				targetDir = Uri.joinPath(workspaceFolder, 'content', 'models');
 			}
 			
 		} else {
