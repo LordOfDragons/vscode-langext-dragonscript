@@ -137,6 +137,7 @@
 	<!--
 	If the element is allowed to be attached to a kinematic or physics element,
 	add a ECBehaviorAttachToParent behavior.
-	-->
+	
 	<behavior type='ECBehaviorAttachToParent'/>
+	-->
 </elementClass>

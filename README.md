@@ -130,8 +130,10 @@ or join the [Discord channel](https://discord.gg/Jeg62ns) to ask for help.
 
 
 ## Release Notes
+## 2.7.3
 
-## 2.7.2
+- Added more file templates.
+## 2.7.3
 
 - Added more file templates.
 

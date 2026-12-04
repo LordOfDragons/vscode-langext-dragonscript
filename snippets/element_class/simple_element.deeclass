@@ -137,7 +137,7 @@
 	Navigation space is similar to navigation blocker but allows to also define a navigation space
 	to add to the game world after optionally blocking out lower level spaces.
 	
-	See https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:bahavior_navigationspace
+	See https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:behavior_navigationspace
 	See https://developer.dragondreams.ch/wiki/doku.php/dragengine:modules:dragonscript:behavior_navigationblocker
 	-->
 	<behavior type='ECBehaviorNavigationBlocker'>
@@ -165,6 +165,7 @@
 	<!--
 	If the element is allowed to be attached to a kinematic element, set the collision response
 	to kinematic and add a ECBehaviorAttachToParent behavior.
-	-->
+	
 	<behavior type='ECBehaviorAttachToParent'/>
+	-->
 </elementClass>

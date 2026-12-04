@@ -1,6 +1,6 @@
 # Change Log
 
-## 2.7.2
+## 2.7.3
 
 - Added more file templates.
 
