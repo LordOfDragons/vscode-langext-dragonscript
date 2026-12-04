@@ -272,11 +272,6 @@ class ${1:GAGame} extends DefaultGABehavior implements BaseGameApp.DefaultBindin
 		var BaseGameApp app = BaseGameApp.getApp()
 		var ElementClassList classes = app.getElementClassList()
 		// classes.add(MyElementClass.new())
-		
-		// Add XML element classes by recursively scanning directory for *.deeclass files.
-		// These require scripted element classes as parent classes. Using *.deeclass
-		// files you can easily add content with needing to write scripted classes.
-		app.getLoaders().getElementClass().addXmlElementClasses(classes, "/content/models", true)
 	end
 	
 	/**
