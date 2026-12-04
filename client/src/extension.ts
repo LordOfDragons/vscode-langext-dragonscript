@@ -497,8 +497,8 @@ function registerTemplates(context: ExtensionContext) {
 			}
 			
 		} else {
-			// match DragonScript class or interface declaration
-			const match = text.match(/\b(?:class|interface)\s+([A-Za-z_][A-Za-z0-9_]*)/);
+			// match DragonScript class or interface declaration at the start of a line
+			const match = text.match(/^(?:class|interface)\s+([A-Za-z_][A-Za-z0-9_]*)/m);
 			fileName = match ? `${match[1]}.ds` : 'NewClass.ds';
 			
 			filters['DragonScript'] = ['ds'];

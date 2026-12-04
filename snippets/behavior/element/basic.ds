@@ -58,18 +58,12 @@ class ${1:ECBMyGameBehavior} extends DefaultECBehavior
 	
 	/** Element class behavior instance. */
 	class Instance extends DefaultECBehaviorInstance
-		var ${1:ECBMyGameBehavior} pECBehavior
+		public var ${1:ECBMyGameBehavior} ecBehavior
 		
 		
 		/** Create element class behavior instance. */
 		func new(${1:ECBMyGameBehavior} ecbehavior, BehaviorElement element) super(element)
-			pECBehavior = ecbehavior
-		end
-		
-		
-		/** Element class behavior. */
-		func ${1:ECBMyGameBehavior} getECBehavior()
-			return pECBehavior
+			ecBehavior = ecbehavior
 		end
 	end
 	
