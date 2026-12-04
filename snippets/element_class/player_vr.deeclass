@@ -253,4 +253,10 @@
 	-->
 	<string name='stateMachine.path'>player.desm</string>
 	<string name='behaviorTree.path'>player.debt</string>
+	
+	<!--
+	Set the default actor action to BAAStateMachine, which runs uses the state machine.
+	The default is BAAFirstPerson, which is scripted player action.
+	-->
+	<string name='aiAction.action'>BAAStateMachine</string>
 </elementClass>
